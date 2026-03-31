@@ -1,0 +1,49 @@
+{
+  "appId": "com.schedulerx.desktop",
+  "productName": "SchedulerX",
+  "directories": {
+    "output": "dist",
+    "buildResources": "resources"
+  },
+  "files": [
+    "src/**/*",
+    "shared/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      "nsis",
+      "portable"
+    ],
+    "artifactName": "${productName}-Setup-${version}.${ext}"
+  },
+  "mac": {
+    "category": "public.app-category.productivity",
+    "target": [
+      "dmg",
+      "zip"
+    ],
+    "artifactName": "${productName}-Mac-${version}.${ext}"
+  },
+  "linux": {
+    "target": [
+      "AppImage",
+      "deb",
+      "rpm"
+    ],
+    "category": "Utility",
+    "artifactName": "${productName}-Linux-${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "perMachine": true
+  },
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "schedulerx",
+      "repo": "schedulerx-desktop"
+    }
+  ]
+}

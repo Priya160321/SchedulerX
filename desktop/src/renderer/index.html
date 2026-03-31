@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchedulerX - Desktop</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --warning: #ffd166;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border: #e0e0e0;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .header h1 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        
+        .task-card.time-based {
+            border-left-color: var(--primary);
+        }
+        
+        .task-card.location-based {
+            border-left-color: var(--secondary);
+        }
+        
+        .task-info h3 {
+            margin: 0 0 8px 0;
+            color: var(--dark);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .task-info p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .edit-btn {
+            color: var(--primary);
+        }
+        
+        .edit-btn:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .delete-btn {
+            color: var(--danger);
+        }
+        
+        .delete-btn:hover {
+            background-color: rgba(239, 71, 111, 0.1);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .btn-cancel {
+            background-color: #f1f3f5;
+            color: var(--dark);
+        }
+        
+        .btn-cancel:hover {
+            background-color: #e9ecef;
+        }
+        
+        .task-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .task-type-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .task-type-btn.active {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .task-type-btn i {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .empty-state h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SchedulerX</h1>
+            <button class="btn" id="addTaskBtn">+ Add New Task</button>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value" id="totalTasks">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Tasks</div>
+                <div class="stat-value" id="activeTasks">2</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Time-Based</div>
+                <div class="stat-value" id="timeTasks">2</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Location-Based</div>
+                <div class="stat-value" id="locationTasks">1</div>
+            </div>
+        </div>
+        
+        <div class="task-list" id="taskList">
+            <!-- Sample tasks -->
+            <div class="task-card time-based" data-id="1">
+                <div class="task-info">
+                    <h3>Notepad</h3>
+                    <p>Launch application at scheduled time</p>
+                    <div class="task-meta">
+                        <div class="meta-item">
+                            <span>⏰</span>
+                            <span>09:00 - 10:00</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>🔁</span>
+                            <span>Daily</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn edit-btn" title="Edit">✏️</button>
+                    <button class="action-btn delete-btn" title="Delete">🗑️</button>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="task-card location-based" data-id="2">
+                <div class="task-info">
+                    <h3>Office Location</h3>
+                    <p>Trigger notification when entering/exiting area</p>
+                    <div class="task-meta">
+                        <div class="meta-item">
+                            <span>📍</span>
+                            <span>100m radius</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn edit-btn" title="Edit">✏️</button>
+                    <button class="action-btn delete-btn" title="Delete">🗑️</button>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="task-card time-based" data-id="3">
+                <div class="task-info">
+                    <h3>Calculator</h3>
+                    <p>Launch application at scheduled time</p>
+                    <div class="task-meta">
+                        <div class="meta-item">
+                            <span>⏰</span>
+                            <span>12:00</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>🔁</span>
+                            <span>Once</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn edit-btn" title="Edit">✏️</button>
+                    <button class="action-btn delete-btn" title="Delete">🗑️</button>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Task</h2>
+            </div>
+            <div class="modal-body">
+                <div class="task-type-selector">
+                    <div class="task-type-btn active" data-type="time">
+                        <span>⏰</span>
+                        <span>Time-Based</span>
+                    </div>
+                    <div class="task-type-btn" data-type="location">
+                        <span>📍</span>
+                        <span>Location-Based</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskName">Task Name</label>
+                    <input type="text" id="taskName" class="form-control" placeholder="Enter task name">
+                </div>
+                
+                <div class="task-type-content">
+                    <!-- Time-based task form -->
+                    <div class="time-task-form">
+                        <div class="form-group">
+                            <label for="appPath">Application Path</label>
+                            <input type="text" id="appPath" class="form-control" placeholder="e.g., C:\Windows\System32\notepad.exe">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="launchTime">Launch Time</label>
+                                <input type="time" id="launchTime" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="closeTime">Close Time (Optional)</label>
+                                <input type="time" id="closeTime" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recurrence">Recurrence</label>
+                            <select id="recurrence" class="form-control">
+                                <option value="once">Once</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Location-based task form -->
+                    <div class="location-task-form" style="display: none;">
+                        <div class="form-group">
+                            <label for="locationName">Location Name</label>
+                            <input type="text" id="locationName" class="form-control" placeholder="e.g., Office, Home">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Latitude</label>
+                                <input type="number" id="latitude" class="form-control" placeholder="e.g., 40.7128" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="longitude">Longitude</label>
+                                <input type="number" id="longitude" class="form-control" placeholder="e.g., -74.0060" step="any">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="radius">Radius (meters)</label>
+                            <input type="number" id="radius" class="form-control" placeholder="e.g., 100" value="100" min="50">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notificationMessage">Notification Message</label>
+                            <textarea id="notificationMessage" class="form-control" placeholder="Enter notification message" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="cancelBtn">Cancel</button>
+                <button class="btn" id="saveTaskBtn">Save Task</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Task management
+        let tasks = [
+            { id: 1, name: 'Notepad', type: 'time', appPath: 'notepad.exe', launchTime: '09:00', closeTime: '10:00', recurrence: 'daily', active: true },
+            { id: 2, name: 'Office Location', type: 'location', latitude: 40.7128, longitude: -74.0060, radius: 100, message: 'Welcome to office!', active: true },
+            { id: 3, name: 'Calculator', type: 'time', appPath: 'calc.exe', launchTime: '12:00', closeTime: null, recurrence: 'once', active: false }
+        ];
+        
+        let currentTaskId = null;
+        let isEditMode = false;
+        
+        // DOM Elements
+        const taskList = document.getElementById('taskList');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskModal = document.getElementById('taskModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveTaskBtn = document.getElementById('saveTaskBtn');
+        const taskTypeBtns = document.querySelectorAll('.task-type-btn');
+        const timeTaskForm = document.querySelector('.time-task-form');
+        const locationTaskForm = document.querySelector('.location-task-form');
+        
+        // Stats elements
+        const totalTasksEl = document.getElementById('totalTasks');
+        const activeTasksEl = document.getElementById('activeTasks');
+        const timeTasksEl = document.getElementById('timeTasks');
+        const locationTasksEl = document.getElementById('locationTasks');
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load tasks from the main process
+            loadTasks();
+            
+            renderTasks();
+            updateStats();
+            
+            // Event listeners
+            addTaskBtn.addEventListener('click', openAddTaskModal);
+            cancelBtn.addEventListener('click', closeTaskModal);
+            saveTaskBtn.addEventListener('click', saveTask);
+            
+            // Task type selector
+            taskTypeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    taskTypeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const type = this.dataset.type;
+                    if (type === 'time') {
+                        timeTaskForm.style.display = 'block';
+                        locationTaskForm.style.display = 'none';
+                    } else {
+                        timeTaskForm.style.display = 'none';
+                        locationTaskForm.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Toggle switches
+            taskList.addEventListener('change', function(e) {
+                if (e.target.matches('input[type="checkbox"]')) {
+                    const taskCard = e.target.closest('.task-card');
+                    const taskId = parseInt(taskCard.dataset.id);
+                    const isChecked = e.target.checked;
+                    toggleTask(taskId, isChecked);
+                }
+            });
+            
+            // Edit and delete buttons
+            taskList.addEventListener('click', function(e) {
+                const taskCard = e.target.closest('.task-card');
+                if (!taskCard) return;
+                
+                const taskId = parseInt(taskCard.dataset.id);
+                
+                if (e.target.closest('.edit-btn')) {
+                    editTask(taskId);
+                } else if (e.target.closest('.delete-btn')) {
+                    deleteTask(taskId);
+                }
+            });
+        });
+        
+        // Render tasks
+        function renderTasks() {
+            taskList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div>📋</div>
+                        <h3>No Tasks Yet</h3>
+                        <p>Click "Add New Task" to create your first scheduled task</p>
+                        <button class="btn" id="addFirstTaskBtn">+ Add Your First Task</button>
+                    </div>
+                `;
+                document.getElementById('addFirstTaskBtn').addEventListener('click', openAddTaskModal);
+                return;
+            }
+            
+            tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-card ${task.type}-based`;
+                taskElement.dataset.id = task.id;
+                
+                if (task.type === 'time') {
+                    taskElement.innerHTML = `
+                        <div class="task-info">
+                            <h3>${task.name}</h3>
+                            <p>Launch application at scheduled time</p>
+                            <div class="task-meta">
+                                <div class="meta-item">
+                                    <span>⏰</span>
+                                    <span>${task.launchTime}${task.closeTime ? ` - ${task.closeTime}` : ''}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span>🔁</span>
+                                    <span>${task.recurrence.charAt(0).toUpperCase() + task.recurrence.slice(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="action-btn edit-btn" title="Edit">✏️</button>
+                            <button class="action-btn delete-btn" title="Delete">🗑️</button>
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${task.active ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    `;
+                } else {
+                    taskElement.innerHTML = `
+                        <div class="task-info">
+                            <h3>${task.name}</h3>
+                            <p>Trigger notification when entering/exiting area</p>
+                            <div class="task-meta">
+                                <div class="meta-item">
+                                    <span>📍</span>
+                                    <span>${task.radius}m radius</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="action-btn edit-btn" title="Edit">✏️</button>
+                            <button class="action-btn delete-btn" title="Delete">🗑️</button>
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${task.active ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    `;
+                }
+                
+                taskList.appendChild(taskElement);
+            });
+        }
+        
+        // Update statistics
+        function updateStats() {
+            totalTasksEl.textContent = tasks.length;
+            activeTasksEl.textContent = tasks.filter(t => t.active).length;
+            timeTasksEl.textContent = tasks.filter(t => t.type === 'time').length;
+            locationTasksEl.textContent = tasks.filter(t => t.type === 'location').length;
+        }
+        
+        // Open add task modal
+        function openAddTaskModal() {
+            isEditMode = false;
+            currentTaskId = null;
+            modalTitle.textContent = 'Add New Task';
+            
+            // Reset form
+            document.getElementById('taskName').value = '';
+            document.getElementById('appPath').value = '';
+            document.getElementById('launchTime').value = '';
+            document.getElementById('closeTime').value = '';
+            document.getElementById('recurrence').value = 'once';
+            document.getElementById('locationName').value = '';
+            document.getElementById('latitude').value = '';
+            document.getElementById('longitude').value = '';
+            document.getElementById('radius').value = '100';
+            document.getElementById('notificationMessage').value = '';
+            
+            // Set default to time-based
+            taskTypeBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.task-type-btn[data-type="time"]').classList.add('active');
+            timeTaskForm.style.display = 'block';
+            locationTaskForm.style.display = 'none';
+            
+            taskModal.style.display = 'flex';
+        }
+        
+        // Edit task
+        function editTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            isEditMode = true;
+            currentTaskId = taskId;
+            modalTitle.textContent = 'Edit Task';
+            
+            // Fill form with task data
+            document.getElementById('taskName').value = task.name;
+            
+            if (task.type === 'time') {
+                // Set time-based task data
+                document.getElementById('appPath').value = task.appPath || '';
+                document.getElementById('launchTime').value = task.launchTime || '';
+                document.getElementById('closeTime').value = task.closeTime || '';
+                document.getElementById('recurrence').value = task.recurrence || 'once';
+                
+                // Switch to time-based form
+                taskTypeBtns.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.task-type-btn[data-type="time"]').classList.add('active');
+                timeTaskForm.style.display = 'block';
+                locationTaskForm.style.display = 'none';
+            } else {
+                // Set location-based task data
+                document.getElementById('locationName').value = task.name || '';
+                document.getElementById('latitude').value = task.latitude || '';
+                document.getElementById('longitude').value = task.longitude || '';
+                document.getElementById('radius').value = task.radius || '100';
+                document.getElementById('notificationMessage').value = task.message || '';
+                
+                // Switch to location-based form
+                taskTypeBtns.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.task-type-btn[data-type="location"]').classList.add('active');
+                timeTaskForm.style.display = 'none';
+                locationTaskForm.style.display = 'block';
+            }
+            
+            taskModal.style.display = 'flex';
+        }
+        
+        // Close task modal
+        function closeTaskModal() {
+            taskModal.style.display = 'none';
+        }
+        
+        // Save task
+        async function saveTask() {
+            const taskName = document.getElementById('taskName').value.trim();
+            if (!taskName) {
+                alert('Please enter a task name');
+                return;
+            }
+            
+            const activeType = document.querySelector('.task-type-btn.active').dataset.type;
+            
+            if (activeType === 'time') {
+                const appPath = document.getElementById('appPath').value.trim();
+                const launchTime = document.getElementById('launchTime').value;
+                const closeTime = document.getElementById('closeTime').value || null;
+                const recurrence = document.getElementById('recurrence').value;
+                
+                if (!appPath) {
+                    alert('Please enter an application path');
+                    return;
+                }
+                
+                if (!launchTime) {
+                    alert('Please select a launch time');
+                    return;
+                }
+                
+                // Use IPC to add the task to the main process scheduler
+                const { ipcRenderer } = require('electron');
+                try {
+                    const result = await ipcRenderer.invoke('add-time-task', appPath, launchTime, closeTime, recurrence);
+                    if (result.success) {
+                        console.log('Task added successfully with ID:', result.taskId);
+                        // Add to local array for UI purposes
+                        if (isEditMode) {
+                            // Update existing task
+                            const taskIndex = tasks.findIndex(t => t.id === currentTaskId);
+                            if (taskIndex !== -1) {
+                                tasks[taskIndex] = {
+                                    ...tasks[taskIndex],
+                                    name: taskName,
+                                    appPath,
+                                    launchTime,
+                                    closeTime,
+                                    recurrence
+                                };
+                            }
+                        } else {
+                            // Add new task
+                            const newTask = {
+                                id: result.taskId,
+                                name: taskName,
+                                type: 'time',
+                                appPath,
+                                launchTime,
+                                closeTime,
+                                recurrence,
+                                active: true
+                            };
+                            tasks.push(newTask);
+                        }
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    console.error('Failed to add task:', error);
+                    alert('Failed to add task: ' + error.message);
+                    return;
+                }
+            } else {
+                // Location-based task
+                const latitude = parseFloat(document.getElementById('latitude').value);
+                const longitude = parseFloat(document.getElementById('longitude').value);
+                const radius = parseInt(document.getElementById('radius').value);
+                const message = document.getElementById('notificationMessage').value.trim();
+                
+                if (isNaN(latitude) || isNaN(longitude)) {
+                    alert('Please enter valid latitude and longitude values');
+                    return;
+                }
+                
+                if (isNaN(radius) || radius < 50) {
+                    alert('Please enter a valid radius (minimum 50 meters)');
+                    return;
+                }
+                
+                // For now, we'll just add to local array since location tasks aren't implemented in the scheduler yet
+                if (isEditMode) {
+                    // Update existing task
+                    const taskIndex = tasks.findIndex(t => t.id === currentTaskId);
+                    if (taskIndex !== -1) {
+                        tasks[taskIndex] = {
+                            ...tasks[taskIndex],
+                            name: taskName,
+                            latitude,
+                            longitude,
+                            radius,
+                            message
+                        };
+                    }
+                } else {
+                    // Add new task
+                    const newTask = {
+                        id: tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                        name: taskName,
+                        type: 'location',
+                        latitude,
+                        longitude,
+                        radius,
+                        message,
+                        active: true
+                    };
+                    tasks.push(newTask);
+                }
+            }
+            
+            // Close modal and refresh UI
+            closeTaskModal();
+            renderTasks();
+            updateStats();
+        }
+        
+        // Toggle task active status
+        async function toggleTask(taskId, active) {
+            // For time-based tasks, we need to communicate with the main process
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.type === 'time') {
+                const { ipcRenderer } = require('electron');
+                try {
+                    // We don't have a specific IPC handler for toggling tasks, so we'll just update locally
+                    // In a full implementation, we would add this to the main process
+                    task.active = active;
+                    console.log(`${active ? 'Enabled' : 'Disabled'} task: ${task.name}`);
+                    updateStats();
+                } catch (error) {
+                    console.error('Failed to toggle task:', error);
+                }
+            } else if (task) {
+                task.active = active;
+                console.log(`${active ? 'Enabled' : 'Disabled'} task: ${task.name}`);
+                updateStats();
+            }
+        }
+        
+        // Delete task
+        async function deleteTask(taskId) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                // For time-based tasks, we need to communicate with the main process
+                const task = tasks.find(t => t.id === taskId);
+                if (task && task.type === 'time') {
+                    const { ipcRenderer } = require('electron');
+                    try {
+                        // We don't have a specific IPC handler for deleting tasks, so we'll just update locally
+                        // In a full implementation, we would add this to the main process
+                        tasks = tasks.filter(t => t.id !== taskId);
+                        renderTasks();
+                        updateStats();
+                    } catch (error) {
+                        console.error('Failed to delete task:', error);
+                    }
+                } else {
+                    tasks = tasks.filter(t => t.id !== taskId);
+                    renderTasks();
+                    updateStats();
+                }
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === taskModal) {
+                closeTaskModal();
+            }
+        });
+        
+        // Load tasks from main process when the app starts
+        async function loadTasks() {
+            const { ipcRenderer } = require('electron');
+            try {
+                const result = await ipcRenderer.invoke('get-all-tasks');
+                if (result.success) {
+                    // Convert the scheduler tasks to UI format
+                    const schedulerTasks = result.tasks.map(task => ({
+                        id: task.id,
+                        name: task.app_path.split(/[\\/]/).pop() || task.app_path,
+                        type: 'time',
+                        appPath: task.app_path,
+                        launchTime: task.launch_time,
+                        closeTime: task.close_time,
+                        recurrence: task.recurrence,
+                        active: task.active
+                    }));
+                    tasks = schedulerTasks;
+                    renderTasks();
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+        
+    </script>
+</body>
+</html>

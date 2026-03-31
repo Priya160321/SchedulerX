@@ -1,0 +1,51 @@
+{
+  "name": "schedulerx-desktop",
+  "version": "1.0.0",
+  "description": "Desktop version of SchedulerX",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "build": {
+    "appId": "com.schedulerx.desktop",
+    "productName": "SchedulerX",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "shared/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "dependencies": {
+    "sqlite": "^4.0.23",
+    "sqlite3": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/sqlite3": "^3.1.8",
+    "electron": "^38.2.1",
+    "electron-builder": "^23.0.0",
+    "typescript": "^4.7.4"
+  },
+  "keywords": [
+    "scheduler",
+    "automation",
+    "productivity"
+  ],
+  "author": "SchedulerX Team",
+  "license": "MIT"
+}
